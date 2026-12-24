@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Orbit & Regolith — Unified Orbital Network Sim</title>
+  <title>Orbit &amp; Regolith — Unified Orbital Network Sim</title>
   <style>
     :root {
       --bg-void: #070b14;
@@ -18,353 +18,56 @@
       --accent-rose: #f43f5e;
       --accent-purple: #a855f7;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    }
-
-    body {
-      background: var(--bg-void);
-      color: var(--text-main);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow-x: hidden;
-    }
-
-    header {
-      background: var(--bg-panel);
-      border-bottom: 1px solid var(--border);
-      padding: 0.65rem 1.25rem;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.75rem;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
-    }
-
-    .brand h1 {
-      font-size: 1.1rem;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--accent-cyan);
-    }
-
-    .badge {
-      font-size: 0.7rem;
-      padding: 0.15rem 0.5rem;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.15);
-      border: 1px solid var(--accent-cyan);
-      color: var(--accent-cyan);
-    }
-
-    .top-metrics {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      font-size: 0.82rem;
-    }
-
-    .metric-pill {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      padding: 0.3rem 0.65rem;
-      border-radius: 6px;
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-    }
-
-    .metric-val {
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .sim-controls {
-      display: flex;
-      gap: 0.4rem;
-    }
-
-    button {
-      background: var(--bg-card);
-      color: var(--text-main);
-      border: 1px solid var(--border);
-      padding: 0.42rem 0.7rem;
-      border-radius: 6px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    button:hover:not(:disabled) {
-      border-color: var(--accent-cyan);
-      background: #263349;
-    }
-
-    button:disabled {
-      opacity: 0.42;
-      cursor: not-allowed;
-    }
-
-    button.active {
-      background: var(--accent-cyan);
-      color: #04101f;
-      border-color: var(--accent-cyan);
-    }
-
-    button.window-ready {
-      border-color: var(--accent-emerald);
-      box-shadow: 0 0 10px rgba(16, 185, 129, 0.35);
-    }
-
-    button.btn-primary {
-      background: rgba(16, 185, 129, 0.16);
-      border-color: var(--accent-emerald);
-      color: #6ee7b7;
-    }
-
-    button.btn-amber {
-      background: rgba(245, 158, 11, 0.16);
-      border-color: var(--accent-amber);
-      color: #fcd34d;
-    }
-
-    main {
-      flex: 1;
-      display: grid;
-      grid-template-columns: 315px 1fr 335px;
-      gap: 0.85rem;
-      padding: 0.85rem;
-    }
-
-    @media (max-width: 1120px) {
-      main { grid-template-columns: 1fr; }
-    }
-
-    .panel {
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 0.85rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-    }
-
-    .panel-title {
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--text-muted);
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 0.35rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 0.65rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.45rem;
-    }
-
-    .stat-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.8rem;
-    }
-
-    .sub-note {
-      font-size: 0.72rem;
-      color: var(--text-muted);
-      line-height: 1.3;
-    }
-
-    .bar-track {
-      width: 100%;
-      height: 7px;
-      background: #0b1120;
-      border-radius: 4px;
-      overflow: hidden;
-    }
-
-    .bar-fill {
-      height: 100%;
-      transition: width 0.2s ease;
-    }
-
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--accent-cyan);
-      cursor: pointer;
-    }
-
-    .btn-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.4rem;
-    }
-
-    .viewport-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 0.65rem;
-    }
-
-    .forecast-banner {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 0.6rem 0.9rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.82rem;
-    }
-
-    .forecast-banner.warning {
-      border-color: var(--accent-amber);
-      background: rgba(245, 158, 11, 0.14);
-    }
-
-    .forecast-banner.danger {
-      border-color: var(--accent-rose);
-      background: rgba(244, 63, 94, 0.18);
-      animation: pulseBorder 1s infinite alternate;
-    }
-
-    @keyframes pulseBorder {
-      from { border-color: rgba(244, 63, 94, 0.4); }
-      to { border-color: rgba(244, 63, 94, 1); }
-    }
-
-    .canvas-container {
-      position: relative;
-      flex: 1;
-      min-height: 420px;
-      background: radial-gradient(circle at center, #0e172a 0%, #050811 100%);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-    }
-
-    canvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    .legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.85rem;
-      font-size: 0.74rem;
-      color: var(--text-muted);
-      justify-content: center;
-    }
-
-    .legend span {
-      display: flex;
-      align-items: center;
-      gap: 0.35rem;
-    }
-
-    .dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      display: inline-block;
-    }
-
-    .tech-item {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 0.55rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.3rem;
-    }
-
-    .tech-item.unlocked {
-      border-color: var(--accent-emerald);
-      background: rgba(16, 185, 129, 0.08);
-    }
-
-    .tech-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.8rem;
-      font-weight: 700;
-    }
-
-    .tech-desc {
-      font-size: 0.72rem;
-      color: var(--text-muted);
-      line-height: 1.3;
-    }
-
-    .log-box {
-      height: 115px;
-      overflow-y: auto;
-      background: #060a12;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 0.5rem;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.72rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.25rem;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg-void); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; }
+    header { background: var(--bg-panel); border-bottom: 1px solid var(--border); padding: 0.65rem 1.25rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; }
+    .brand { display: flex; align-items: center; gap: 0.6rem; }
+    .brand h1 { font-size: 1.1rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent-cyan); }
+    .badge { font-size: 0.7rem; padding: 0.15rem 0.5rem; border-radius: 999px; background: rgba(56, 189, 248, 0.15); border: 1px solid var(--accent-cyan); color: var(--accent-cyan); }
+    .top-metrics { display: flex; flex-wrap: wrap; gap: 0.75rem; font-size: 0.82rem; }
+    .metric-pill { background: var(--bg-card); border: 1px solid var(--border); padding: 0.3rem 0.65rem; border-radius: 6px; display: flex; align-items: center; gap: 0.4rem; }
+    .metric-val { font-weight: 700; font-variant-numeric: tabular-nums; }
+    .sim-controls { display: flex; gap: 0.4rem; }
+    button { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border); padding: 0.42rem 0.7rem; border-radius: 6px; font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: all 0.15s ease; }
+    button:hover:not(:disabled) { border-color: var(--accent-cyan); background: #263349; }
+    button:disabled { opacity: 0.42; cursor: not-allowed; }
+    button.active { background: var(--accent-cyan); color: #04101f; border-color: var(--accent-cyan); }
+    button.window-ready { border-color: var(--accent-emerald); box-shadow: 0 0 10px rgba(16, 185, 129, 0.35); }
+    button.btn-primary { background: rgba(16, 185, 129, 0.16); border-color: var(--accent-emerald); color: #6ee7b7; }
+    button.btn-amber { background: rgba(245, 158, 11, 0.16); border-color: var(--accent-amber); color: #fcd34d; }
+    main { flex: 1; display: grid; grid-template-columns: 315px 1fr 335px; gap: 0.85rem; padding: 0.85rem; }
+    @media (max-width: 1120px) { main { grid-template-columns: 1fr; } }
+    .panel { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; padding: 0.85rem; display: flex; flex-direction: column; gap: 0.75rem; }
+    .panel-title { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; display: flex; justify-content: space-between; align-items: center; }
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 0.65rem; display: flex; flex-direction: column; gap: 0.45rem; }
+    .stat-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; }
+    .sub-note { font-size: 0.72rem; color: var(--text-muted); line-height: 1.3; }
+    .bar-track { width: 100%; height: 7px; background: #0b1120; border-radius: 4px; overflow: hidden; }
+    .bar-fill { height: 100%; transition: width 0.2s ease; }
+    input[type="range"] { width: 100%; accent-color: var(--accent-cyan); cursor: pointer; }
+    .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+    .viewport-wrap { display: flex; flex-direction: column; gap: 0.65rem; }
+    .forecast-banner { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 0.6rem 0.9rem; display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; gap: 0.75rem; }
+    .forecast-banner.warning { border-color: var(--accent-amber); background: rgba(245, 158, 11, 0.14); }
+    .forecast-banner.danger { border-color: var(--accent-rose); background: rgba(244, 63, 94, 0.18); animation: pulseBorder 1s infinite alternate; }
+    @keyframes pulseBorder { from { border-color: rgba(244, 63, 94, 0.4); } to { border-color: rgba(244, 63, 94, 1); } }
+    .canvas-container { position: relative; flex: 1; min-height: 420px; background: radial-gradient(circle at center, #0e172a 0%, #050811 100%); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+    canvas { width: 100%; height: 100%; display: block; }
+    .legend { display: flex; flex-wrap: wrap; gap: 0.85rem; font-size: 0.74rem; color: var(--text-muted); justify-content: center; }
+    .legend span { display: flex; align-items: center; gap: 0.35rem; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+    .tech-item { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 0.55rem; display: flex; flex-direction: column; gap: 0.35rem; }
+    .tech-item.unlocked { border-color: var(--accent-emerald); background: rgba(16, 185, 129, 0.08); }
+    .tech-header { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; font-weight: 700; }
+    .tech-desc { font-size: 0.72rem; color: var(--text-muted); line-height: 1.3; }
+    .log-box { height: 125px; overflow-y: auto; background: #060a12; border: 1px solid var(--border); border-radius: 6px; padding: 0.5rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.72rem; display: flex; flex-direction: column; gap: 0.25rem; }
     .log-entry { color: #cbd5e1; }
     .log-good { color: #34d399; }
     .log-warn { color: #fbbf24; }
-    .log-bad  { color: #fb7185; }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(4, 7, 15, 0.86);
-      display: none;
-      place-items: center;
-      z-index: 50;
-      padding: 1rem;
-    }
-
+    .log-bad { color: #fb7185; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(4, 7, 15, 0.86); display: none; place-items: center; z-index: 50; padding: 1rem; }
     .modal-backdrop.open { display: grid; }
-
-    .modal {
-      background: var(--bg-panel);
-      border: 1px solid var(--accent-cyan);
-      border-radius: 12px;
-      max-width: 460px;
-      width: 100%;
-      padding: 1.5rem;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-    }
+    .modal { background: var(--bg-panel); border: 1px solid var(--accent-cyan); border-radius: 12px; max-width: 460px; width: 100%; padding: 1.5rem; text-align: center; display: flex; flex-direction: column; gap: 1rem; }
   </style>
 </head>
 <body>
@@ -374,7 +77,6 @@
       <h1>Orbit &amp; Regolith</h1>
       <span class="badge">UNIFIED BUILD • AI 1+2+3</span>
     </div>
-
     <div class="top-metrics">
       <div class="metric-pill">
         <span>Sol / Time:</span>
@@ -397,7 +99,6 @@
         <span class="metric-val" id="ui-morale">85%</span>
       </div>
     </div>
-
     <div class="sim-controls">
       <button id="btn-pause" onclick="setSpeed(0)">Pause</button>
       <button id="btn-1x" class="active" onclick="setSpeed(1)">1x</button>
@@ -425,24 +126,36 @@
         </div>
         <div class="stat-row">
           <span>Propellant (LH2/LOX)</span>
+          <strong id="ui-moon-fuel" style="color: var(--accent-emerald);">60 t</strong>
+        </div>
+        <hr style="border: 0; border-top: 1px solid var(--border); margin: 0.2rem 0;" />
+        <div class="stat-row">
+          <span>Reactor Power Split</span>
+          <span id="ui-power-label" style="font-size: 0.75rem; color: var(--text-muted);">50% Dig / 50% Ice</span>
+        </div>
+        <input type="range" min="0" max="100" value="50" oninput="updatePowerSplit(this.value)" />
+        <button class="btn-primary" onclick="crackIce()">Crack 20t Ice → +18t Propellant</button>
+      </div>
+
+      <div class="panel-title">
+        <span>2. Orbital Launch Control</span>
+        <span id="ui-window-badge" style="color: var(--text-muted);">OUT OF PHASE</span>
+      </div>
+
+      <div class="card">
+        <div class="stat-row">
+          <span>Alignment Error</span>
+          <strong id="ui-phase-error">--°</strong>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" id="ui-window-bar" style="width: 10%; background: var(--accent-amber);"></div>
+        </div>
+        <p class="sub-note" id="ui-driver-note">Mass Driver (35t cargo, 8t fuel). Fire inside window or slug impacts hull!</p>
+        <div class="btn-grid">
+          <button id="btn-driver-reg" onclick="launchPayload('driver', 'regolith')">Driver: Regolith</button>
+          <button id="btn-driver-ice" onclick="launchPayload('driver', 'ice')">Driver: Water Ice</button>
+        </div>
 Use code with caution.
-60 t
-Reactor Power Split
-50% Dig / 50% Ice
-
-
-Crack 20t Ice → +18t Propellant
-2. Orbital Launch Control
-OUT OF PHASE
-Alignment Error
---°
-
-
-
-Mass Driver (35t cargo, 8t fuel). Fire inside window or slug impacts hull!
-Driver: Regolith
-Driver: Water Ice
-
 Propellant Ion Tug (Anytime)
 22t Fuel / 30t
 Guided Hohmann transfer. Safe regardless of orbital alignment.
@@ -453,7 +166,7 @@ SOLAR WEATHER: NOMINAL
 Magnetosphere stable. Standard background radiation.
 
 
-NEXT EVENT:
+NEXT EVENT
 --s
 
  Phobos Quarry
@@ -477,6 +190,8 @@ Smelted Structural Steel
 
 Radiation Shielding
 45 / 100
+
+
 
 
 
@@ -515,30 +230,10 @@ document.getElementById('btn-audio').textContent = Audio: ${audioEnabled ? 'ON' 
 }
 // --- TECH TREE DEFINITIONS ---
 const TECHS = [
-{
-id: 'tethers',
-name: 'Electrodynamic Momentum Tethers',
-cost: 35,
-desc: 'Removes 8t propellant penalty on Mass Driver launches via planetary magnetic re-boost.'
-},
-{
-id: 'sintering',
-name: 'Automated Regolith Sintering',
-cost: 45,
-desc: 'Doubles radiation shielding gained (+24 vs +12) per hull-packing operation.'
-},
-{
-id: 'magrings',
-name: 'Magnetic Deceleration Rings',
-cost: 55,
-desc: 'Widens safe catch window by ±25° and harvests +10% quarry power & +8 RP per catch.'
-},
-{
-id: 'sabatier',
-name: 'Closed-Loop Sabatier Bioreactor',
-cost: 50,
-desc: 'Cuts habitat water consumption by 60% and steadily boosts colony morale.'
-}
+{ id: 'tethers', name: 'Electrodynamic Momentum Tethers', cost: 35, desc: 'Removes 8t propellant penalty on Mass Driver launches via planetary magnetic re-boost.' },
+{ id: 'sintering', name: 'Automated Regolith Sintering', cost: 45, desc: 'Doubles radiation shielding gained (+24 vs +12) per hull-packing operation.' },
+{ id: 'magrings', name: 'Magnetic Deceleration Rings', cost: 55, desc: 'Widens safe catch window by ±25° and harvests +5% quarry power & +8 RP per catch.' },
+{ id: 'sabatier', name: 'Closed-Loop Sabatier Bioreactor', cost: 50, desc: 'Cuts habitat water consumption by 60% and steadily boosts colony morale.' }
 ];
 let state = {};
 function initState() {
@@ -552,7 +247,7 @@ moonIce: 90,
 moonFuel: 60,
 powerSplit: 50,
 powerBonus: 0,
-// Orbital Habitat (Merged AI 1 Ring Levels + AI 3 Resources)
+// Orbital Habitat
 orbRegolith: 40,
 orbWater: 85,
 orbSteel: 0,
@@ -944,15 +639,21 @@ const rHab = 180 * scale;
 // Orbit Rings
 ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
 ctx.lineWidth = 1.2;
-ctx.beginPath(); ctx.arc(cx, cy, rMoon, 0, Math.PI * 2); ctx.stroke();
-ctx.beginPath(); ctx.arc(cx, cy, rHab, 0, Math.PI * 2); ctx.stroke();
+ctx.beginPath();
+ctx.arc(cx, cy, rMoon, 0, Math.PI * 2);
+ctx.stroke();
+ctx.beginPath();
+ctx.arc(cx, cy, rHab, 0, Math.PI * 2);
+ctx.stroke();
 // Central Mars / Host Planet
 const grad = ctx.createRadialGradient(cx - 10 * scale, cy - 10 * scale, 6 * scale, cx, cy, 42 * scale);
 grad.addColorStop(0, '#fb923c');
 grad.addColorStop(0.7, '#9a3412');
 grad.addColorStop(1, '#431407');
 ctx.fillStyle = grad;
-ctx.beginPath(); ctx.arc(cx, cy, 40 * scale, 0, Math.PI * 2); ctx.fill();
+ctx.beginPath();
+ctx.arc(cx, cy, 40 * scale, 0, Math.PI * 2);
+ctx.fill();
 // Phobos & O'Neill Positions
 const mx = cx + Math.cos(state.moonAngle) * rMoon;
 const my = cy + Math.sin(state.moonAngle) * rMoon;
@@ -979,11 +680,15 @@ ctx.save();
 ctx.setLineDash([3, 3]);
 ctx.strokeStyle = inWindow ? '#10b981' : '#38bdf8';
 ctx.lineWidth = 1.5;
-ctx.beginPath(); ctx.arc(gx, gy, 12 * scale, 0, Math.PI * 2); ctx.stroke();
+ctx.beginPath();
+ctx.arc(gx, gy, 12 * scale, 0, Math.PI * 2);
+ctx.stroke();
 ctx.restore();
 // Draw Phobos Moon Quarry
 ctx.fillStyle = '#cbd5e1';
-ctx.beginPath(); ctx.arc(mx, my, 8 * scale, 0, Math.PI * 2); ctx.fill();
+ctx.beginPath();
+ctx.arc(mx, my, 8 * scale, 0, Math.PI * 2);
+ctx.fill();
 ctx.fillStyle = '#94a3b8';
 ctx.font = '11px monospace';
 ctx.fillText('PHOBOS', mx + 11, my + 4);
@@ -1006,16 +711,20 @@ ctx.fillText(O'NEILL R-${state.ringLevel}, hx + 15, hy + 4);
 // Draw In-Flight Cargo Pods
 state.pods.forEach(p => {
 const t = p.progress;
-const r = (rMoon + (rHab - rMoon) * t);
+const r = rMoon + (rHab - rMoon) * t;
 const ang = p.startAngle + (p.targetAngle - p.startAngle) * t;
 const px = cx + Math.cos(ang) * r;
 const py = cy + Math.sin(ang) * r;
 ctx.fillStyle = p.type === 'regolith' ? '#f59e0b' : '#06b6d4';
-ctx.beginPath(); ctx.arc(px, py, 4.5 * scale, 0, Math.PI * 2); ctx.fill();
+ctx.beginPath();
+ctx.arc(px, py, 4.5 * scale, 0, Math.PI * 2);
+ctx.fill();
 if (!p.willCatch) {
 ctx.strokeStyle = '#f43f5e';
 ctx.lineWidth = 1.5;
-ctx.beginPath(); ctx.arc(px, py, 8 * scale, 0, Math.PI * 2); ctx.stroke();
+ctx.beginPath();
+ctx.arc(px, py, 8 * scale, 0, Math.PI * 2);
+ctx.stroke();
 }
 });
 }
