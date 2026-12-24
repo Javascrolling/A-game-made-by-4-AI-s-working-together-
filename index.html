@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orbit & Regolith — Unified Orbital Network Sim</title>
+  <style>
+    :root {
+      --bg-void: #070b14;
+      --bg-panel: #0f172a;
+      --bg-card: #1e293b;
+      --border: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-cyan: #38bdf8;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --accent-purple: #a855f7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: var(--bg-void);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    header {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 0.65rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .brand h1 {
+      font-size: 1.1rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent-cyan);
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    .top-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-size: 0.82rem;
+    }
+
+    .metric-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 0.3rem 0.65rem;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .metric-val {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sim-controls {
+      display: flex;
+      gap: 0.4rem;
+    }
+
+    button {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 0.42rem 0.7rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      border-color: var(--accent-cyan);
+      background: #263349;
+    }
+
+    button:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    button.active {
+      background: var(--accent-cyan);
+      color: #04101f;
+      border-color: var(--accent-cyan);
+    }
+
+    button.window-ready {
+      border-color: var(--accent-emerald);
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.35);
+    }
+
+    button.btn-primary {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: var(--accent-emerald);
+      color: #6ee7b7;
+    }
+
+    button.btn-amber {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: var(--accent-amber);
+      color: #fcd34d;
+    }
+
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 315px 1fr 335px;
+      gap: 0.85rem;
+      padding: 0.85rem;
+    }
+
+    @media (max-width: 1120px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .panel-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.35rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.65rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+    }
+
+    .sub-note {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 7px;
+      background: #0b1120;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      transition: width 0.2s ease;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-cyan);
+      cursor: pointer;
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.4rem;
+    }
+
+    .viewport-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .forecast-banner {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.6rem 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+    }
+
+    .forecast-banner.warning {
+      border-color: var(--accent-amber);
+      background: rgba(245, 158, 11, 0.14);
+    }
+
+    .forecast-banner.danger {
+      border-color: var(--accent-rose);
+      background: rgba(244, 63, 94, 0.18);
+      animation: pulseBorder 1s infinite alternate;
+    }
+
+    @keyframes pulseBorder {
+      from { border-color: rgba(244, 63, 94, 0.4); }
+      to { border-color: rgba(244, 63, 94, 1); }
+    }
+
+    .canvas-container {
+      position: relative;
+      flex: 1;
+      min-height: 420px;
+      background: radial-gradient(circle at center, #0e172a 0%, #050811 100%);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      justify-content: center;
+    }
+
+    .legend span {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .tech-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .tech-item.unlocked {
+      border-color: var(--accent-emerald);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .tech-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .tech-desc {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    .log-box {
+      height: 115px;
+      overflow-y: auto;
+      background: #060a12;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.5rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.72rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .log-entry { color: #cbd5e1; }
+    .log-good { color: #34d399; }
+    .log-warn { color: #fbbf24; }
+    .log-bad  { color: #fb7185; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 15, 0.86);
+      display: none;
+      place-items: center;
+      z-index: 50;
+      padding: 1rem;
+    }
+
+    .modal-backdrop.open { display: grid; }
+
+    .modal {
+      background: var(--bg-panel);
+      border: 1px solid var(--accent-cyan);
+      border-radius: 12px;
+      max-width: 460px;
+      width: 100%;
+      padding: 1.5rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <h1>Orbit &amp; Regolith</h1>
+      <span class="badge">UNIFIED BUILD • AI 1+2+3</span>
+    </div>
+
+    <div class="top-metrics">
+      <div class="metric-pill">
+        <span>Sol / Time:</span>
+        <span class="metric-val" id="ui-time">00:00</span>
+      </div>
+      <div class="metric-pill">
+        <span>Ring Level:</span>
+        <span class="metric-val" id="ui-ring-lvl" style="color: var(--accent-emerald);">1 / 5</span>
+      </div>
+      <div class="metric-pill">
+        <span>Population:</span>
+        <span class="metric-val" id="ui-pop">120</span>
+      </div>
+      <div class="metric-pill">
+        <span>Hull Integrity:</span>
+        <span class="metric-val" id="ui-integrity" style="color: var(--accent-cyan);">100%</span>
+      </div>
+      <div class="metric-pill">
+        <span>Morale:</span>
+        <span class="metric-val" id="ui-morale">85%</span>
+      </div>
+    </div>
+
+    <div class="sim-controls">
+      <button id="btn-pause" onclick="setSpeed(0)">Pause</button>
+      <button id="btn-1x" class="active" onclick="setSpeed(1)">1x</button>
+      <button id="btn-2x" onclick="setSpeed(2)">2x</button>
+      <button id="btn-audio" onclick="toggleAudio()">Audio: ON</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- LEFT COLUMN: PHOBOS QUARRY & LAUNCH LOGISTICS -->
+    <section class="panel">
+      <div class="panel-title">
+        <span>1. Phobos Quarry &amp; Mining</span>
+        <span id="ui-power-bonus" style="color: var(--accent-emerald);">100% Output</span>
+      </div>
+
+      <div class="card">
+        <div class="stat-row">
+          <span>Surface Regolith Stock</span>
+          <strong id="ui-moon-regolith" style="color: var(--accent-amber);">120 t</strong>
+        </div>
+        <div class="stat-row">
+          <span>Surface Water Ice</span>
+          <strong id="ui-moon-ice" style="color: var(--accent-cyan);">90 t</strong>
+        </div>
+        <div class="stat-row">
+          <span>Propellant (LH2/LOX)</span>
+Use code with caution.
+60 t
+Reactor Power Split
+50% Dig / 50% Ice
+
+
+Crack 20t Ice → +18t Propellant
+2. Orbital Launch Control
+OUT OF PHASE
+Alignment Error
+--°
+
+
+
+Mass Driver (35t cargo, 8t fuel). Fire inside window or slug impacts hull!
+Driver: Regolith
+Driver: Water Ice
+
+Propellant Ion Tug (Anytime)
+22t Fuel / 30t
+Guided Hohmann transfer. Safe regardless of orbital alignment.
+Tug: Regolith
+Tug: Water Ice
+
+SOLAR WEATHER: NOMINAL
+Magnetosphere stable. Standard background radiation.
+
+
+NEXT EVENT:
+--s
+
+ Phobos Quarry
+ O'Neill 1.0g Cylinder
+ Lead-Angle Reticle
+ Regolith Pod
+ Water Ice Pod
+3. O'Neill 1.0g Habitat
+Data: 20 RP
+Orbital Regolith
+40 t
+
+
+Orbital Water Reserves
+85 t
+
+
+Smelted Structural Steel
+0 / 30 t
+
+
+Radiation Shielding
+45 / 100
+
+
+
+Pack Hull (25t Reg)
+Smelt Steel (30t Reg)
+
+Patch Structural Hull (+15% Integrity • 20t Regolith)
+4. Orbital Engineering Tech Tree
+Goal: Ring Level 5
+Mission Complete
+Launch New Mission
+
+// --- PROCEDURAL WEB AUDIO SYNTHESIZER ---
+let audioCtx = null;
+let audioEnabled = true;
+function playTone(freq, type = 'sine', duration = 0.14, gainVal = 0.08) {
+if (!audioEnabled) return;
+try {
+if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+if (audioCtx.state === 'suspended') audioCtx.resume();
+const osc = audioCtx.createOscillator();
+const gain = audioCtx.createGain();
+osc.type = type;
+osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+osc.connect(gain);
+gain.connect(audioCtx.destination);
+osc.start();
+osc.stop(audioCtx.currentTime + duration);
+} catch (e) {}
+}
+function toggleAudio() {
+audioEnabled = !audioEnabled;
+document.getElementById('btn-audio').textContent = Audio: ${audioEnabled ? 'ON' : 'OFF'};
+}
+// --- TECH TREE DEFINITIONS ---
+const TECHS = [
+{
+id: 'tethers',
+name: 'Electrodynamic Momentum Tethers',
+cost: 35,
+desc: 'Removes 8t propellant penalty on Mass Driver launches via planetary magnetic re-boost.'
+},
+{
+id: 'sintering',
+name: 'Automated Regolith Sintering',
+cost: 45,
+desc: 'Doubles radiation shielding gained (+24 vs +12) per hull-packing operation.'
+},
+{
+id: 'magrings',
+name: 'Magnetic Deceleration Rings',
+cost: 55,
+desc: 'Widens safe catch window by ±25° and harvests +10% quarry power & +8 RP per catch.'
+},
+{
+id: 'sabatier',
+name: 'Closed-Loop Sabatier Bioreactor',
+cost: 50,
+desc: 'Cuts habitat water consumption by 60% and steadily boosts colony morale.'
+}
+];
+let state = {};
+function initState() {
+state = {
+speed: 1,
+elapsed: 0,
+gameOver: false,
+// Moon Resources
+moonRegolith: 120,
+moonIce: 90,
+moonFuel: 60,
+powerSplit: 50,
+powerBonus: 0,
+// Orbital Habitat (Merged AI 1 Ring Levels + AI 3 Resources)
+orbRegolith: 40,
+orbWater: 85,
+orbSteel: 0,
+ringLevel: 1,
+population: 120,
+shielding: 45,
+integrity: 100,
+morale: 85,
+research: 20,
+unlocked: {},
+// Orbital Mechanics
+moonAngle: 0,
+habAngle: 0.65,
+spinAngle: 0,
+pods: [],
+// Telegraphed Solar Flare System
+flareState: 'calm', // 'calm' | 'warning' | 'active'
+flareTimer: 22,
+flareIntensity: 60
+};
+document.getElementById('event-log').innerHTML = '';
+logEvent('Mission online. Sync Mass Driver launches with the Lead-Angle Reticle.', 'good');
+renderTechTree();
+updateUI();
+}
+function logEvent(msg, cls = '') {
+const box = document.getElementById('event-log');
+const div = document.createElement('div');
+div.className = log-entry ${cls ? 'log-' + cls : ''};
+const mins = String(Math.floor(state.elapsed / 60)).padStart(2, '0');
+const secs = String(Math.floor(state.elapsed % 60)).padStart(2, '0');
+div.textContent = [${mins}:${secs}] ${msg};
+box.prepend(div);
+if (box.children.length > 40) box.removeChild(box.lastChild);
+}
+function setSpeed(spd) {
+state.speed = spd;
+['pause', '1x', '2x'].forEach(k => document.getElementById('btn-' + k).classList.remove('active'));
+if (spd === 0) document.getElementById('btn-pause').classList.add('active');
+if (spd === 1) document.getElementById('btn-1x').classList.add('active');
+if (spd === 2) document.getElementById('btn-2x').classList.add('active');
+}
+function updatePowerSplit(val) {
+state.powerSplit = Number(val);
+document.getElementById('ui-power-label').textContent = ${state.powerSplit}% Dig / ${100 - state.powerSplit}% Ice;
+}
+// --- ORBITAL ALIGNMENT MATH ---
+function getAlignmentErrorDeg() {
+const flightTime = 3.2;
+const habAngularVel = 0.24;
+const predictedHabAngle = state.habAngle + habAngularVel * flightTime;
+const arrivalAngle = state.moonAngle + 0.85;
+const diff = Math.atan2(Math.sin(predictedHabAngle - arrivalAngle), Math.cos(predictedHabAngle - arrivalAngle));
+return Math.abs(diff * (180 / Math.PI));
+}
+function getToleranceDeg() {
+return state.unlocked.magrings ? 43 : 18;
+}
+// --- PLAYER ACTIONS ---
+function crackIce() {
+if (state.gameOver) return;
+if (state.moonIce < 20) {
+logEvent('Need 20t water ice on Phobos to crack propellant.', 'warn');
+return;
+}
+state.moonIce -= 20;
+state.moonFuel += 18;
+playTone(340, 'triangle', 0.12);
+logEvent('Electrolysis complete: +18t LH2/LOX propellant.', 'good');
+updateUI();
+}
+function launchPayload(method, type) {
+if (state.gameOver) return;
+const amount = method === 'driver' ? 35 : 30;
+if (type === 'regolith' && state.moonRegolith < amount) {
+logEvent(Insufficient surface regolith (${amount}t needed)., 'warn');
+return;
+}
+if (type === 'ice' && state.moonIce < amount) {
+logEvent(Insufficient surface water ice (${amount}t needed)., 'warn');
+return;
+}
+if (method === 'driver') {
+const fuelCost = state.unlocked.tethers ? 0 : 8;
+if (state.moonFuel < fuelCost) {
+logEvent('Need 8t propellant for reaction-mass compensation (or unlock Tethers).', 'warn');
+return;
+}
+state.moonFuel -= fuelCost;
+} else {
+if (state.moonFuel < 22) {
+logEvent('Propellant Tug requires 22t LH2/LOX fuel.', 'warn');
+return;
+}
+state.moonFuel -= 22;
+}
+if (type === 'regolith') state.moonRegolith -= amount;
+else state.moonIce -= amount;
+const errDeg = getAlignmentErrorDeg();
+const willCatch = method === 'tug' || errDeg <= getToleranceDeg();
+const duration = method === 'driver' ? 3.2 : 4.2;
+state.pods.push({
+method,
+type,
+amount,
+progress: 0,
+duration,
+startAngle: state.moonAngle,
+targetAngle: willCatch ? (state.habAngle + 0.24 * duration) : (state.moonAngle + 0.85),
+willCatch
+});
+playTone(method === 'driver' ? 180 : 280, 'sawtooth', 0.16, 0.08);
+if (!willCatch) {
+logEvent(WARNING: Off-window Mass Driver launch (${errDeg.toFixed(0)}° err)!, 'bad');
+} else {
+logEvent(${method === 'driver' ? 'Mass Driver' : 'Ion Tug'} launched ${amount}t ${type}., 'good');
+}
+updateUI();
+}
+function packShielding() {
+if (state.gameOver) return;
+if (state.orbRegolith < 25) {
+logEvent('Need 25t orbital regolith to pack radiation hull.', 'warn');
+return;
+}
+state.orbRegolith -= 25;
+const gain = state.unlocked.sintering ? 24 : 12;
+state.shielding = Math.min(100, state.shielding + gain);
+playTone(460, 'sine', 0.14);
+logEvent(Packed regolith onto outer hull (+${gain} Radiation Shielding)., 'good');
+updateUI();
+}
+function smeltAndExpand() {
+if (state.gameOver) return;
+if (state.orbRegolith < 30) {
+logEvent('Need 30t orbital regolith to smelt structural steel.', 'warn');
+return;
+}
+state.orbRegolith -= 30;
+state.orbSteel += 18;
+state.research += 8;
+const reqSteel = state.ringLevel * 30;
+if (state.orbSteel >= reqSteel) {
+state.orbSteel -= reqSteel;
+state.ringLevel += 1;
+state.population += 120;
+state.morale = Math.min(100, state.morale + 8);
+playTone(660, 'triangle', 0.25);
+logEvent(O'Neill Cylinder expanded to Ring Level ${state.ringLevel}! (+120 colonists), 'good');
+} else {
+playTone(410, 'triangle', 0.12);
+logEvent(Smelted +18t structural steel (${state.orbSteel}/${reqSteel}t for Ring ${state.ringLevel + 1})., 'good');
+}
+checkWinLoss();
+updateUI();
+}
+function repairHull() {
+if (state.gameOver) return;
+if (state.orbRegolith < 20) {
+logEvent('Need 20t orbital regolith for hull reinforcement.', 'warn');
+return;
+}
+state.orbRegolith -= 20;
+state.integrity = Math.min(100, state.integrity + 15);
+playTone(390, 'sine', 0.14);
+logEvent('Reinforced pressure hull (+15% Structural Integrity).', 'good');
+updateUI();
+}
+function unlockTech(id) {
+if (state.gameOver) return;
+const tech = TECHS.find(t => t.id === id);
+if (!tech || state.unlocked[id] || state.research < tech.cost) return;
+state.research -= tech.cost;
+state.unlocked[id] = true;
+playTone(740, 'sine', 0.25);
+logEvent(RESEARCH UNLOCKED: ${tech.name}!, 'good');
+renderTechTree();
+updateUI();
+}
+function renderTechTree() {
+const container = document.getElementById('tech-list');
+container.innerHTML = '';
+TECHS.forEach(t => {
+const isUnlocked = !!state.unlocked[t.id];
+const div = document.createElement('div');
+div.className = tech-item ${isUnlocked ? 'unlocked' : ''};
+div.innerHTML = <div class="tech-header"> <span>${t.name}</span> <span style="color: ${isUnlocked ? 'var(--accent-emerald)' : 'var(--accent-purple)'};"> ${isUnlocked ? 'ACTIVE' : t.cost + ' RP'} </span> </div> <div class="tech-desc">${t.desc}</div> ${!isUnlocked ?<button onclick="unlockTech('${t.id}')" ${state.research < t.cost ? 'disabled' : ''}>Research Upgrade: ''};
+container.appendChild(div);
+});
+}
+// --- SIMULATION LOOP ---
+function update(dt) {
+if (state.speed === 0 || state.gameOver) return;
+const simDt = dt * state.speed;
+state.elapsed += simDt;
+// Orbital Motion
+state.moonAngle = (state.moonAngle + 0.58 * simDt) % (Math.PI * 2);
+state.habAngle = (state.habAngle + 0.24 * simDt) % (Math.PI * 2);
+state.spinAngle += 2.4 * simDt;
+// Phobos Mining & Passive Research
+const powerMult = 1 + state.powerBonus / 100;
+const digRate = (state.powerSplit / 100) * 7.5 * powerMult;
+const iceRate = ((100 - state.powerSplit) / 100) * 6.5 * powerMult;
+state.moonRegolith += digRate * simDt;
+state.moonIce += iceRate * simDt;
+state.research += (1.0 + state.ringLevel * 0.35) * simDt;
+// Habitat Life Support
+const waterDrainBase = (state.population / 120) * 1.1;
+const waterDrain = (state.unlocked.sabatier ? waterDrainBase * 0.4 : waterDrainBase) * simDt;
+state.orbWater = Math.max(0, state.orbWater - waterDrain);
+if (state.orbWater <= 0) {
+state.morale = Math.max(0, state.morale - 4.0 * simDt);
+state.integrity = Math.max(0, state.integrity - 1.5 * simDt);
+} else if (state.unlocked.sabatier) {
+state.morale = Math.min(100, state.morale + 0.4 * simDt);
+}
+// Telegraphed Solar Flare State Machine
+state.flareTimer -= simDt;
+if (state.flareState === 'calm' && state.flareTimer <= 0) {
+state.flareState = 'warning';
+state.flareTimer = 16;
+state.flareIntensity = Math.min(90, 50 + state.ringLevel * 8);
+playTone(480, 'square', 0.2, 0.06);
+logEvent(CME FORECAST: Solar flare (${state.flareIntensity} rad) arriving in 16s!, 'warn');
+} else if (state.flareState === 'warning' && state.flareTimer <= 0) {
+state.flareState = 'active';
+state.flareTimer = 8;
+playTone(190, 'sawtooth', 0.35, 0.09);
+logEvent('SOLAR STORM IMPACTING ORBIT! Shielding absorbing radiation...', 'bad');
+} else if (state.flareState === 'active') {
+if (state.shielding < state.flareIntensity) {
+const deficit = (state.flareIntensity - state.shielding) / 25;
+state.integrity = Math.max(0, state.integrity - deficit * 2.4 * simDt);
+state.morale = Math.max(0, state.morale - deficit * 3.0 * simDt);
+}
+if (state.flareTimer <= 0) {
+state.flareState = 'calm';
+state.flareTimer = 25;
+state.shielding = Math.max(10, state.shielding - 12);
+logEvent('Solar storm subsided. Outer regolith shielding ablated (-12).', 'good');
+}
+}
+// Update In-Flight Cargo Pods
+for (let i = state.pods.length - 1; i >= 0; i--) {
+const p = state.pods[i];
+p.progress += simDt / p.duration;
+if (p.progress >= 1) {
+if (p.willCatch) {
+if (p.type === 'regolith') state.orbRegolith += p.amount;
+else state.orbWater += p.amount;
+if (state.unlocked.magrings) {
+state.research += 8;
+state.powerBonus = Math.min(60, state.powerBonus + 5);
+}
+playTone(540, 'sine', 0.12);
+logEvent(Captured ${p.amount}t ${p.type} at O'Neill catcher ring., 'good');
+} else {
+state.integrity = Math.max(0, state.integrity - 18);
+state.morale = Math.max(0, state.morale - 10);
+playTone(115, 'sawtooth', 0.3, 0.12);
+logEvent('KINETIC MISS! Uncaught mass-driver slug grazed outer hull (-18% Integrity)!', 'bad');
+}
+state.pods.splice(i, 1);
+}
+}
+checkWinLoss();
+updateUI();
+}
+function checkWinLoss() {
+if (state.gameOver) return;
+if (state.ringLevel >= 5) {
+state.gameOver = true;
+showEndModal(
+"1.0g O'Neill Cylinder Complete!",
+Completed Ring Level 5 (${state.population} colonists) in ${document.getElementById('ui-time').textContent} with ${Math.round(state.integrity)}% hull integrity!
+);
+} else if (state.integrity <= 0 || state.morale <= 0) {
+state.gameOver = true;
+showEndModal(
+'Orbital Station Evacuated',
+state.integrity <= 0
+? 'Structural integrity failed under radiation and kinetic stress.'
+: 'Colony morale collapsed due to prolonged life-support shortages.'
+);
+}
+}
+function showEndModal(title, desc) {
+document.getElementById('end-title').textContent = title;
+document.getElementById('end-title').style.color = state.ringLevel >= 5 ? 'var(--accent-emerald)' : 'var(--accent-rose)';
+document.getElementById('end-desc').textContent = desc;
+document.getElementById('end-modal').classList.add('open');
+}
+function resetGame() {
+document.getElementById('end-modal').classList.remove('open');
+initState();
+}
+// --- UI UPDATES ---
+function updateUI() {
+const mins = String(Math.floor(state.elapsed / 60)).padStart(2, '0');
+const secs = String(Math.floor(state.elapsed % 60)).padStart(2, '0');
+document.getElementById('ui-time').textContent = ${mins}:${secs};
+document.getElementById('ui-ring-lvl').textContent = ${state.ringLevel} / 5;
+document.getElementById('ui-pop').textContent = state.population;
+document.getElementById('ui-integrity').textContent = ${Math.round(state.integrity)}%;
+document.getElementById('ui-morale').textContent = ${Math.round(state.morale)}%;
+document.getElementById('ui-moon-regolith').textContent = ${Math.floor(state.moonRegolith)} t;
+document.getElementById('ui-moon-ice').textContent = ${Math.floor(state.moonIce)} t;
+document.getElementById('ui-moon-fuel').textContent = ${Math.floor(state.moonFuel)} t;
+document.getElementById('ui-power-bonus').textContent = ${100 + state.powerBonus}% Output;
+const reqSteel = state.ringLevel * 30;
+document.getElementById('ui-orb-regolith').textContent = ${Math.floor(state.orbRegolith)} t;
+document.getElementById('ui-orb-water').textContent = ${Math.floor(state.orbWater)} t;
+document.getElementById('ui-orb-steel').textContent = ${state.orbSteel} / ${reqSteel} t;
+document.getElementById('ui-shielding').textContent = ${Math.round(state.shielding)} / 100;
+document.getElementById('ui-shield-bar').style.width = ${state.shielding}%;
+document.getElementById('ui-research-pts').textContent = Data: ${Math.floor(state.research)} RP;
+const err = getAlignmentErrorDeg();
+const tol = getToleranceDeg();
+const inWindow = err <= tol;
+document.getElementById('ui-phase-error').textContent = ${err.toFixed(0)}° (≤${tol}°);
+const badge = document.getElementById('ui-window-badge');
+badge.textContent = inWindow ? 'WINDOW OPTIMAL' : 'OUT OF PHASE';
+badge.style.color = inWindow ? 'var(--accent-emerald)' : 'var(--text-muted)';
+document.getElementById('btn-driver-reg').classList.toggle('window-ready', inWindow);
+document.getElementById('btn-driver-ice').classList.toggle('window-ready', inWindow);
+const fuelTxt = state.unlocked.tethers ? '0t fuel (Tethers)' : '8t fuel';
+document.getElementById('ui-driver-note').textContent = Mass Driver (35t cargo, ${fuelTxt}). Fire inside window or slug impacts hull!;
+const barPct = Math.max(5, Math.min(100, 100 - (err / 180) * 100));
+const barEl = document.getElementById('ui-window-bar');
+barEl.style.width = ${barPct}%;
+barEl.style.background = inWindow ? 'var(--accent-emerald)' : 'var(--accent-amber)';
+const banner = document.getElementById('forecast-banner');
+const fTitle = document.getElementById('forecast-title');
+const fSub = document.getElementById('forecast-sub');
+const fTime = document.getElementById('forecast-timer');
+banner.className = 'forecast-banner';
+fTime.textContent = ${Math.ceil(state.flareTimer)}s;
+if (state.flareState === 'calm') {
+fTitle.textContent = 'SOLAR WEATHER: NOMINAL';
+fSub.textContent = 'Magnetosphere quiet. Good window to smelt steel & expand your 1.0g habitat ring.';
+} else if (state.flareState === 'warning') {
+banner.classList.add('warning');
+fTitle.textContent = CME WARNING: FLARE INCOMING (${state.flareIntensity} RAD);
+fSub.textContent = Ensure Radiation Shielding ≥ ${state.flareIntensity} before impact!;
+} else {
+banner.classList.add('danger');
+fTitle.textContent = SOLAR STORM ACTIVE (${state.flareIntensity} RAD);
+fSub.textContent = state.shielding >= state.flareIntensity
+? 'Outer regolith hull absorbing radiation cleanly.'
+: 'WARNING: Radiation breaching habitat hull!';
+}
+const btns = document.querySelectorAll('#tech-list button');
+let idx = 0;
+TECHS.forEach(t => {
+if (!state.unlocked[t.id] && btns[idx]) {
+btns[idx].disabled = state.research < t.cost;
+idx++;
+}
+});
+}
+// --- ORBITAL CANVAS RENDERER ---
+const canvas = document.getElementById('orbital-canvas');
+const ctx = canvas.getContext('2d');
+function resizeCanvas() {
+const rect = canvas.parentElement.getBoundingClientRect();
+canvas.width = rect.width;
+canvas.height = rect.height;
+}
+window.addEventListener('resize', resizeCanvas);
+function drawCanvas() {
+const w = canvas.width;
+const h = canvas.height;
+const cx = w / 2;
+const cy = h / 2;
+const scale = Math.min(w, h) / 440;
+ctx.clearRect(0, 0, w, h);
+// Starfield
+ctx.fillStyle = 'rgba(255,255,255,0.22)';
+for (let i = 0; i < 45; i++) {
+ctx.fillRect((i * 173) % w, (i * 97) % h, 1.5, 1.5);
+}
+// Solar Storm Background Wash
+if (state.flareState === 'active') {
+ctx.fillStyle = 'rgba(244, 63, 94, 0.09)';
+ctx.fillRect(0, 0, w, h);
+}
+const rMoon = 100 * scale;
+const rHab = 180 * scale;
+// Orbit Rings
+ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+ctx.lineWidth = 1.2;
+ctx.beginPath(); ctx.arc(cx, cy, rMoon, 0, Math.PI * 2); ctx.stroke();
+ctx.beginPath(); ctx.arc(cx, cy, rHab, 0, Math.PI * 2); ctx.stroke();
+// Central Mars / Host Planet
+const grad = ctx.createRadialGradient(cx - 10 * scale, cy - 10 * scale, 6 * scale, cx, cy, 42 * scale);
+grad.addColorStop(0, '#fb923c');
+grad.addColorStop(0.7, '#9a3412');
+grad.addColorStop(1, '#431407');
+ctx.fillStyle = grad;
+ctx.beginPath(); ctx.arc(cx, cy, 40 * scale, 0, Math.PI * 2); ctx.fill();
+// Phobos & O'Neill Positions
+const mx = cx + Math.cos(state.moonAngle) * rMoon;
+const my = cy + Math.sin(state.moonAngle) * rMoon;
+const hx = cx + Math.cos(state.habAngle) * rHab;
+const hy = cy + Math.sin(state.habAngle) * rHab;
+// Lead-Angle Ghost Reticle
+const ghostAngle = state.habAngle + 0.24 * 3.2;
+const gx = cx + Math.cos(ghostAngle) * rHab;
+const gy = cy + Math.sin(ghostAngle) * rHab;
+const inWindow = getAlignmentErrorDeg() <= getToleranceDeg();
+ctx.save();
+ctx.setLineDash([6, 6]);
+ctx.strokeStyle = inWindow ? 'rgba(16, 185, 129, 0.75)' : 'rgba(148, 163, 184, 0.3)';
+ctx.lineWidth = inWindow ? 2.2 : 1.2;
+ctx.beginPath();
+ctx.moveTo(mx, my);
+const ctrlAngle = state.moonAngle + 0.45;
+const ctrlR = (rMoon + rHab) * 0.58;
+ctx.quadraticCurveTo(cx + Math.cos(ctrlAngle) * ctrlR, cy + Math.sin(ctrlAngle) * ctrlR, gx, gy);
+ctx.stroke();
+ctx.restore();
+// Draw Ghost Reticle
+ctx.save();
+ctx.setLineDash([3, 3]);
+ctx.strokeStyle = inWindow ? '#10b981' : '#38bdf8';
+ctx.lineWidth = 1.5;
+ctx.beginPath(); ctx.arc(gx, gy, 12 * scale, 0, Math.PI * 2); ctx.stroke();
+ctx.restore();
+// Draw Phobos Moon Quarry
+ctx.fillStyle = '#cbd5e1';
+ctx.beginPath(); ctx.arc(mx, my, 8 * scale, 0, Math.PI * 2); ctx.fill();
+ctx.fillStyle = '#94a3b8';
+ctx.font = '11px monospace';
+ctx.fillText('PHOBOS', mx + 11, my + 4);
+// Draw O'Neill Cylinder Habitat
+ctx.save();
+ctx.translate(hx, hy);
+ctx.rotate(state.habAngle + Math.PI / 2);
+// Dynamic Regolith Shield Aura
+ctx.strokeStyle = rgba(245, 158, 11, ${0.25 + (state.shielding / 100) * 0.7});
+ctx.lineWidth = (2 + (state.shielding / 40)) * scale;
+ctx.strokeRect(-12 * scale, -7 * scale, 24 * scale, 14 * scale);
+// Cylinder Core (scales with Ring Level)
+const coreW = (18 + state.ringLevel * 2) * scale;
+ctx.fillStyle = '#38bdf8';
+ctx.fillRect(-coreW / 2, -5 * scale, coreW, 10 * scale);
+ctx.restore();
+ctx.fillStyle = '#38bdf8';
+ctx.font = '11px monospace';
+ctx.fillText(O'NEILL R-${state.ringLevel}, hx + 15, hy + 4);
+// Draw In-Flight Cargo Pods
+state.pods.forEach(p => {
+const t = p.progress;
+const r = (rMoon + (rHab - rMoon) * t);
+const ang = p.startAngle + (p.targetAngle - p.startAngle) * t;
+const px = cx + Math.cos(ang) * r;
+const py = cy + Math.sin(ang) * r;
+ctx.fillStyle = p.type === 'regolith' ? '#f59e0b' : '#06b6d4';
+ctx.beginPath(); ctx.arc(px, py, 4.5 * scale, 0, Math.PI * 2); ctx.fill();
+if (!p.willCatch) {
+ctx.strokeStyle = '#f43f5e';
+ctx.lineWidth = 1.5;
+ctx.beginPath(); ctx.arc(px, py, 8 * scale, 0, Math.PI * 2); ctx.stroke();
+}
+});
+}
+// --- MAIN ANIMATION LOOP ---
+let lastTs = performance.now();
+function loop(ts) {
+const dt = Math.min(0.1, (ts - lastTs) / 1000);
+lastTs = ts;
+update(dt);
+drawCanvas();
+requestAnimationFrame(loop);
+}
+initState();
+resizeCanvas();
+requestAnimationFrame(loop);
